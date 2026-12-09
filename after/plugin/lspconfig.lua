@@ -2,6 +2,19 @@
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
   callback = function(ev)
+    if vim.b[ev.buf].large_file then
+      vim.schedule(function()
+        pcall(vim.lsp.buf_detach_client, ev.buf, ev.data.client_id)
+      end)
+      return
+    end
+
+    -- Treesitter handles syntax highlighting; skip LSP semantic tokens to save RAM/CPU
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client then
+      client.server_capabilities.semanticTokensProvider = nil
+    end
+
     local opts = { noremap = true, silent = true, buffer = ev.buf }
 
     vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -14,6 +27,20 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.keymap.set("n", "gh", "<cmd>FzfLua lsp_references<CR>", opts)
     vim.keymap.set("n", "]e", function() vim.diagnostic.jump({ count = 1 }) end, opts)
     vim.keymap.set("n", "[e", function() vim.diagnostic.jump({ count = -1 }) end, opts)
+  end,
+})
+
+-- Stop idle LSP servers once no buffers are attached to them
+vim.api.nvim_create_autocmd("LspDetach", {
+  group = vim.api.nvim_create_augroup("AutoStopLsp", { clear = true }),
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if not client then return end
+    vim.defer_fn(function()
+      if vim.tbl_isempty(client.attached_buffers) then
+        client:stop()
+      end
+    end, 2000)
   end,
 })
 

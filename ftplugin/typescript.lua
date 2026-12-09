@@ -25,7 +25,10 @@ vim.lsp.config('ts_ls', {
       or vim.fn.getcwd())
   end,
   single_file_support = true,
-  init_options = { hostInfo = 'neovim' },
+  init_options = {
+    hostInfo = 'neovim',
+    maxTsServerMemory = 1024,
+  },
   capabilities = require("duynn.lsp").get_capabilities(),
 })
 vim.lsp.enable('ts_ls')

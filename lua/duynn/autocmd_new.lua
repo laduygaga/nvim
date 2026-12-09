@@ -34,7 +34,7 @@ api.nvim_create_autocmd("BufReadPost", {
 local large_file = 2 * 1024 * 1024 -- 2MB
 api.nvim_create_autocmd("BufReadPre", {
 	pattern = "*",
-	callback = function()
+	callback = function(args)
 		local file = vim.fn.expand("<afile>")
 		local size = vim.fn.getfsize(file)
 		
@@ -43,9 +43,9 @@ api.nvim_create_autocmd("BufReadPre", {
 		local is_protobuf = file:match("%.pb%.go$") ~= nil
 		
 		if (size > large_file or size == -2) and not is_protobuf then
-			-- Schedule to run after other BufReadPre events (like LSP loading)
+			vim.b[args.buf].large_file = true
 			vim.schedule(function()
-				vim.opt_local.eventignore:append("FileType")
+				if not api.nvim_buf_is_valid(args.buf) then return end
 				vim.opt_local.number = false
 				vim.opt_local.relativenumber = false
 				vim.opt_local.swapfile = false
@@ -57,7 +57,6 @@ api.nvim_create_autocmd("BufReadPre", {
 			-- For protobuf files: keep LSP but disable heavy features
 			vim.opt_local.swapfile = false
 			vim.opt_local.undolevels = 100  -- Limited undo
-			-- Don't block FileType event so LSP can attach
 		end
 	end,
 })

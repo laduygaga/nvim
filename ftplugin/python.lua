@@ -38,7 +38,7 @@ vim.lsp.config('pyright', {
     python = {
       analysis = {
         autoSearchPaths = true,
-        useLibraryCodeForTypes = true,
+        useLibraryCodeForTypes = false,
         diagnosticMode = 'openFilesOnly',
       },
     },

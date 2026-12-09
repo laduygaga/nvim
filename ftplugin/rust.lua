@@ -18,8 +18,10 @@ vim.lsp.config('rust_analyzer', {
     end,
     settings = {
         ["rust-analyzer"] = {
-            cargo = { loadOutDirsFromCheck = true, allFeatures = false },
-            procMacro = { enable = true },
+            lru = { capacity = 64 },
+            files = { excludeDirs = { "target", ".git" } },
+            cargo = { loadOutDirsFromCheck = false, allFeatures = false },
+            procMacro = { enable = true }, -- set to false to save more RAM if macro expansion isn't needed
             checkOnSave = true,
             check = { command = "check" },
         }

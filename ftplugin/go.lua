@@ -22,9 +22,29 @@ vim.keymap.set('n', '<leader>du', function() require("dapui").toggle() end, { bu
 -- LSP configuration for Go
 vim.lsp.config('gopls', {
   cmd = { 'gopls' },
+  cmd_env = {
+    GOMEMLIMIT = "512MiB",
+    GOGC = "25",
+  },
   filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
+    if not vim.g._go_env_paths then
+      local out = vim.fn.systemlist({ 'go', 'env', 'GOMODCACHE', 'GOROOT' })
+      vim.g._go_env_paths = {
+        mod_cache = out[1] or '',
+        std_lib = out[2] or '',
+      }
+    end
+    local paths = vim.g._go_env_paths
+    if (paths.std_lib ~= '' and fname:sub(1, #paths.std_lib) == paths.std_lib)
+      or (paths.mod_cache ~= '' and fname:sub(1, #paths.mod_cache) == paths.mod_cache) then
+      local clients = vim.lsp.get_clients({ name = 'gopls' })
+      if #clients > 0 then
+        on_dir(clients[#clients].config.root_dir)
+      end
+      return
+    end
     on_dir(vim.fs.root(fname, { 'go.work', 'go.mod', '.git' }))
   end,
   single_file_support = true,

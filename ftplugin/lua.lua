@@ -75,7 +75,8 @@ vim.lsp.config('lua_ls', {
       diagnostics = { globals = { 'vim' } },
       workspace = {
         checkThirdParty = false,
-        library = { vim.env.VIMRUNTIME },
+        maxPreload = 500,
+        preloadFileSize = 100,
       },
       telemetry = { enable = false },
     },

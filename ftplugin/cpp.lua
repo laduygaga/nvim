@@ -2,7 +2,7 @@
 vim.keymap.set('n', '<leader>2', ':w<CR>:!clear;g++ -o %:r %:p<CR>:!./%:r<CR>', { buffer = true })
 
 vim.lsp.config('clangd', {
-  cmd = { 'clangd' },
+  cmd = { 'clangd', '--pch-storage=disk', '--background-index=false' },
   filetypes = { 'c', 'c.doxygen', 'cpp', 'cpp.doxygen', 'objc', 'objcpp', 'cuda' },
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
