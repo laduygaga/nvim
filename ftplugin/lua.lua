@@ -82,6 +82,20 @@ vim.lsp.config('lua_ls', {
   end,
   single_file_support = true,
   capabilities = require("duynn.lsp").get_capabilities(),
+  handlers = {
+    ['window/showMessage'] = function(err, params, ctx, config)
+      if params and params.message and params.message:match('^Too large file:') then
+        return
+      end
+      return vim.lsp.handlers['window/showMessage'](err, params, ctx, config)
+    end,
+    ['window/showMessageRequest'] = function(err, params, ctx, config)
+      if params and params.message and params.message:match('Preloaded files has reached') then
+        return vim.NIL
+      end
+      return vim.lsp.handlers['window/showMessageRequest'](err, params, ctx, config)
+    end,
+  },
   settings = {
     Lua = {
       runtime = { version = 'LuaJIT' },
@@ -92,8 +106,8 @@ vim.lsp.config('lua_ls', {
       },
       workspace = {
         checkThirdParty = false,
-        maxPreload = 500,
-        preloadFileSize = 100,
+        maxPreload = 1500,
+        preloadFileSize = 250,
       },
       telemetry = { enable = false },
     },
