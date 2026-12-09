@@ -63,16 +63,33 @@ vim.lsp.config('lua_ls', {
   filetypes = { 'lua' },
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
-    on_dir(vim.fs.root(fname,
+    local clients = vim.lsp.get_clients({ name = 'lua_ls' })
+
+    if fname:match('/lua%-language%-server')
+      or (vim.env.VIMRUNTIME and fname:sub(1, #vim.env.VIMRUNTIME) == vim.env.VIMRUNTIME) then
+      if #clients > 0 then
+        on_dir(clients[#clients].config.root_dir)
+      end
+      return
+    end
+
+    local root = vim.fs.root(fname,
       { '.luarc.json', '.luarc.jsonc', '.luacheckrc', '.stylua.toml', 'stylua.toml', 'selene.toml', 'selene.yml', '.git' })
-      or vim.fn.stdpath('config'))
+    if not root then
+      root = #clients > 0 and clients[#clients].config.root_dir or vim.fn.stdpath('config')
+    end
+    on_dir(root)
   end,
   single_file_support = true,
   capabilities = require("duynn.lsp").get_capabilities(),
   settings = {
     Lua = {
       runtime = { version = 'LuaJIT' },
-      diagnostics = { globals = { 'vim' } },
+      diagnostics = {
+        globals = { 'vim' },
+        workspaceEvent = 'None',
+        libraryFiles = 'Disable',
+      },
       workspace = {
         checkThirdParty = false,
         maxPreload = 500,
