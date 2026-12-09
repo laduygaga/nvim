@@ -27,10 +27,26 @@ vim.lsp.config('pyright', {
   filetypes = { 'python' },
   root_dir = function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
-    on_dir(vim.fs.root(fname, {
+    local clients = vim.lsp.get_clients({ name = 'pyright' })
+
+    if fname:match('/site%-packages/')
+      or fname:match('/dist%-packages/')
+      or fname:match('/lib/python%d*%.?%d*/')
+      or fname:match('/typeshed') then
+      if #clients > 0 then
+        on_dir(clients[#clients].config.root_dir)
+      end
+      return
+    end
+
+    local root = vim.fs.root(fname, {
       'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt',
       'Pipfile', 'pyrightconfig.json', '.git',
-    }))
+    })
+    if not root and #clients > 0 then
+      root = clients[#clients].config.root_dir
+    end
+    on_dir(root)
   end,
   single_file_support = true,
   capabilities = require("duynn.lsp").get_capabilities(),
