@@ -371,6 +371,11 @@ require("lazy").setup({
       },
     },
     cmd = { "CsvViewEnable", "CsvViewDisable", "CsvViewToggle" },
+  },
+  {
+    url = "https://git.sr.ht/~campbellr/datagrid.nvim",
+    ft = { "csv", "tsv", "json", "jsonl", "ndjson" },
+    opts = {},
   }
 }, {
   defaults = { lazy = true },

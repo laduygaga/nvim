@@ -8,6 +8,7 @@
   "copilot.lua": { "branch": "master", "commit": "aef4a6a7a97df9bfc66bb3f2593d87aabdb3c79c" },
   "cphelper.nvim": { "branch": "main", "commit": "b5574fd8adc738bb325247329fc0f164d4d0f808" },
   "csvview.nvim": { "branch": "fix/multi-line-sticky-header", "commit": "fcdf0e755e28f89f034334abcc147ec0df82d3e5" },
+  "datagrid.nvim": { "branch": "main", "commit": "fd82b994162e743a8a0f8b657f054d39735648cc" },
   "emmet-vim": { "branch": "master", "commit": "92ef2f74f4093edc99db5e9e4cf7e40116a85bd6" },
   "fzf-lua": { "branch": "main", "commit": "eabc3960f3b6748f4d799ab7d5774538b5150f4c" },
   "git-messenger.vim": { "branch": "master", "commit": "fd124457378a295a5d1036af4954b35d6b807385" },
