@@ -65,7 +65,7 @@ nnoremap("<leader>e", "<cmd>CsvViewToggle<CR>", { silent = true })
 nnoremap("<leader>m", "<cmd>lua ToggleMouse()<CR>", { silent = true })
 nnoremap("<leader>w", "<cmd>lua ToggleWrap()<CR>", { silent = true })
 nnoremap("<C-e>", "<cmd>AerialToggle!<CR>", { silent = true })
-nnoremap("<leader>v", "<cmd>MarkdownPreviewToggle<CR>", { silent = true })
+nnoremap("<leader>v", "<cmd>Markview Toggle<CR>", { silent = true })
 nnoremap("<F2>", "<cmd>lua ToggleExpandtab()<CR>", { silent = true })
 nnoremap("<F4>", "<cmd>lua ToggleColorscheme()<CR>", { silent = true })
 

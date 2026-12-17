@@ -120,6 +120,7 @@ require("lazy").setup({
       treesitter.setup({
         ensure_installed = {
           "go", "python", "lua", "yaml", "json", "cmake", "toml", "bash", "html",
+          "markdown", "markdown_inline",
         },
         sync_install = false,
         auto_install = true,
@@ -315,9 +316,14 @@ require("lazy").setup({
 
   -- Markdown
   {
-    "iamcco/markdown-preview.nvim",
-    ft = "markdown",
-    build = ":call mkdp#util#install()",
+    "OXY2DEV/markview.nvim",
+    lazy = false,
+    dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+    opts = {
+      preview = {
+        enable = false,
+      },
+    },
   },
 
   -- Languages
