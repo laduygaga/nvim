@@ -201,6 +201,19 @@ require("lazy").setup({
     end,
   },
   {
+    "sindrets/diffview.nvim",
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewToggleFiles", "DiffviewFocusFiles", "DiffviewRefresh", "DiffviewFileHistory" },
+    keys = {
+      { "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Diffview open" },
+      { "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", desc = "Diffview file history" },
+      { "<leader>gq", "<cmd>DiffviewClose<cr>", desc = "Diffview close" },
+    },
+    dependencies = { "nvim-lua/plenary.nvim", "nvim-tree/nvim-web-devicons" },
+    config = function()
+      require("duynn.config.diffview")
+    end,
+  },
+  {
     "rhysd/git-messenger.vim",
     cmd = "GitMessenger",
     keys = { { "<leader>gm", "<cmd>GitMessenger<cr>", desc = "Git messenger" } },
