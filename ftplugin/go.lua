@@ -23,8 +23,8 @@ vim.keymap.set('n', '<leader>du', function() require("dapui").toggle() end, { bu
 vim.lsp.config('gopls', {
   cmd = { 'gopls' },
   cmd_env = {
-    GOMEMLIMIT = "512MiB",
-    GOGC = "25",
+    GOMEMLIMIT = "2GiB",
+    GOGC = "100",
   },
   filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
   root_dir = function(bufnr, on_dir)

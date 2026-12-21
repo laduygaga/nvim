@@ -150,13 +150,18 @@ require("lazy").setup({
       { "<leader>ff", "<cmd>FzfLua files<cr>", desc = "Find files" },
       { "<leader>fg", "<cmd>FzfLua live_grep<cr>", desc = "Live grep" },
       { "<leader>fb", "<cmd>FzfLua buffers<cr>", desc = "Buffers" },
+      { "<leader>r", function() require('fzf-lua').live_grep({ cwd = vim.fs.root(0, '.git') }) end, desc = "Fzf Live Grep (Git Root)" },
+      { "<leader><leader>s", "<cmd>FzfLua live_grep<cr>", desc = "Fzf Live Grep (CWD)" },
+      { "<leader><leader>f", "<cmd>FzfLua files<cr>", desc = "Fzf Files" },
+      { "<leader><leader>g", "<cmd>FzfLua git_files<cr>", desc = "Fzf Git Files" },
+      { "<leader>fo", "<cmd>FzfLua oldfiles<cr>", desc = "Fzf Recent Files" },
       { "gd", "<cmd>FzfLua lsp_definitions<cr>", desc = "LSP Definitions" },
       { "gi", "<cmd>FzfLua lsp_implementations<cr>", desc = "LSP Implementations" },
       { "gh", "<cmd>FzfLua lsp_references<cr>", desc = "LSP References" },
     },
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
-      require('fzf-lua').setup({})
+      require('duynn.config.fzf-lua')
     end,
   },
 
@@ -222,36 +227,31 @@ require("lazy").setup({
   -- DAP (Debug Adapter Protocol)
   {
     "mfussenegger/nvim-dap",
+    cmd = {
+      "DapContinue", "DapToggleBreakpoint", "DapClearBreakpoints", "DapToggleRepl",
+      "DapStepOver", "DapStepInto", "DapStepOut", "DapPause", "DapTerminate",
+      "DapDisconnect", "DapRestartFrame", "DapNew", "DapEval", "DapSetLogLevel", "DapShowLog",
+      "DapVirtualTextEnable", "DapVirtualTextDisable", "DapVirtualTextToggle", "DapVirtualTextForceRefresh",
+    },
     keys = {
       { "<leader>b", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
       { "<leader>dc", function() require("dap").continue() end, desc = "Continue" },
       { "<leader>ds", function() require("dap").close() end, desc = "Stop" },
     },
     dependencies = {
-      { "theHamsta/nvim-dap-virtual-text", config = true },
-      { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" }, config = true },
+      { "theHamsta/nvim-dap-virtual-text", opts = { virt_text_pos = 'eol' } },
+      { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" },
+        config = function() require('duynn.config.dapui') end },
       { "ofirgall/goto-breakpoints.nvim" },
+      "mfussenegger/nvim-dap-python",
+      "leoluz/nvim-dap-go",
+      "mxsdev/nvim-dap-vscode-js",
     },
-  },
-  {
-    "mfussenegger/nvim-dap-python",
-    ft = "python",
-    dependencies = { "mfussenegger/nvim-dap" },
-  },
-  {
-    "leoluz/nvim-dap-go",
-    ft = "go",
-    dependencies = { "mfussenegger/nvim-dap" },
-  },
-  {
-    "mxsdev/nvim-dap-vscode-js",
-    ft = { "javascript", "typescript", "javascriptreact", "typescriptreact" },
-    dependencies = { "mfussenegger/nvim-dap" },
+    config = function() require('duynn.config.dap') end,
   },
   {
     "jbyuki/one-small-step-for-vimkind",
     ft = "lua",
-    dependencies = { "mfussenegger/nvim-dap" },
   },
 
   -- Copilot

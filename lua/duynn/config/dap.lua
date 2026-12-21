@@ -1,3 +1,7 @@
+require('dap-go').setup()
+require('duynn.config.dap-python')
+require('duynn.config.dap-vscode-js')
+
 vim.fn.sign_define('DapBreakpoint', {text='🛑', texthl='', linehl='', numhl=''})
 
 

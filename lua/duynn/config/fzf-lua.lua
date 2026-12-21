@@ -1,4 +1,3 @@
-local fzf = require('fzf-lua')
 local actions = require("fzf-lua").actions
 local path = require("fzf-lua.path")
 
@@ -66,24 +65,3 @@ require('fzf-lua').setup({
     }
   }
 })
--- Alternative to GRg (Search from Git Root)
-vim.keymap.set('n', '<leader>r', function()
-  -- Automatically finds the directory containing .git
-  local root = vim.fs.root(0, ".git")
-  fzf.live_grep({ cwd = root })
-end, { desc = "Fzf Live Grep (Git Root)" })
-
--- Alternative to FRg (Search from Current Directory)
-vim.keymap.set('n', '<leader><leader>s', function()
-  fzf.live_grep({ cwd = vim.fn.getcwd() })
-end, { desc = "Fzf Live Grep (CWD)" })
-
-
--- Search all files in CWD (What :Files used to do)
-vim.keymap.set('n', '<leader><leader>f', fzf.files, { desc = "Fzf Files" })
-
--- Search only files tracked by Git (Very fast)
-vim.keymap.set('n', '<leader><leader>g', fzf.git_files, { desc = "Fzf Git Files" })
-
--- Search recently opened files (OldFiles)
-vim.keymap.set('n', '<leader>fo', fzf.oldfiles, { desc = "Fzf Recent Files" })
