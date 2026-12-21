@@ -75,7 +75,7 @@ Unlike packer, lazy.nvim automatically manages plugins:
 │   ├── keymap.lua             # Key mappings
 │   ├── cmd.lua                # Custom commands
 │   ├── toggle.lua             # Toggle functions
-│   ├── autocmd_new.lua        # Auto commands
+│   ├── autocmd.lua            # Auto commands
 │   └── config/
 │       └── aerial.lua         # Large plugin configs
 ├── ftplugin/                  # Filetype-specific settings
