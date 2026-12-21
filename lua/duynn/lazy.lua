@@ -135,8 +135,13 @@ require("lazy").setup({
       
       -- Enable treesitter for the current buffer
       vim.api.nvim_create_autocmd("BufReadPost", {
-        callback = function()
-          pcall(vim.treesitter.start)
+        callback = function(args)
+          if vim.b[args.buf].large_protobuf then
+            vim.treesitter.stop(args.buf)
+            vim.bo[args.buf].syntax = 'go'
+            return
+          end
+          pcall(vim.treesitter.start, args.buf)
         end,
       })
     end,
@@ -239,7 +244,21 @@ require("lazy").setup({
       { "<leader>ds", function() require("dap").close() end, desc = "Stop" },
     },
     dependencies = {
-      { "theHamsta/nvim-dap-virtual-text", opts = { virt_text_pos = 'eol' } },
+      { "theHamsta/nvim-dap-virtual-text", config = function()
+        require('nvim-dap-virtual-text').setup({ virt_text_pos = 'eol' })
+        -- The plugin has no buffer filter. Skip its whole-file query for large
+        -- generated frames, even when the cursor is in a different buffer.
+        local renderer = require('nvim-dap-virtual-text/virtual_text')
+        local render = renderer.set_virtual_text
+        renderer.set_virtual_text = function(frame, opts)
+          local path = frame and frame.source and frame.source.path
+          if path and path:match('%.pb%.go$') then
+            local buf = vim.fn.bufnr(path, false)
+            if buf > 0 and vim.b[buf].large_protobuf then return end
+          end
+          return render(frame, opts)
+        end
+      end },
       { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" },
         config = function() require('duynn.config.dapui') end },
       { "ofirgall/goto-breakpoints.nvim" },

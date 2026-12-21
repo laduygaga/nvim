@@ -41,6 +41,7 @@ api.nvim_create_autocmd("BufReadPre", {
 		-- Special handling for .pb.go files (protobuf generated)
 		-- These are large but we still want LSP
 		local is_protobuf = file:match("%.pb%.go$") ~= nil
+		vim.b[args.buf].large_protobuf = is_protobuf and (size > 1024 * 1024 or size == -2)
 		
 		if (size > large_file or size == -2) and not is_protobuf then
 			vim.b[args.buf].large_file = true
