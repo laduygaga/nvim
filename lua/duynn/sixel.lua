@@ -86,8 +86,10 @@ function M.draw(file, row, col, cols, rows, opts)
   end)
 end
 
+local watcher = assert(vim.uv.new_timer())
+
 -- called by ~/.config/lf/scope from a terminal buffer, x/y are lf's own cells
-function M.terminal_draw(file, x, y, cols, rows)
+function M.terminal_draw(file, x, y, cols, rows, pid)
   M.clear()
   local win = api.nvim_get_current_win()
   if vim.bo[api.nvim_win_get_buf(win)].buftype ~= "terminal" then return "" end
@@ -101,11 +103,18 @@ function M.terminal_draw(file, x, y, cols, rows)
     once = true,
     callback = function() vim.schedule(M.clear) end,
   })
+  local function alive() return vim.uv.kill(pid, 0) == 0 end
+  -- the cleaner can't be relied on when lf quits, so watch the process
+  watcher:start(100, 100, vim.schedule_wrap(function()
+    if alive() then return end
+    watcher:stop()
+    M.clear()
+  end))
   -- give lf time to finish painting its own screen
   vim.defer_fn(function()
     if current ~= generation then return end
     M.draw(file, pos[1] + offset + y, pos[2] + offset + x, cols, rows, {
-      valid = function() return api.nvim_get_current_win() == win end,
+      valid = function() return alive() and api.nvim_get_current_win() == win end,
     })
   end, 80)
   return ""
