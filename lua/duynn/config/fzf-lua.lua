@@ -1,6 +1,16 @@
 local actions = require("fzf-lua").actions
 local path = require("fzf-lua.path")
 
+-- ueberzugpp has no mango backend, so a shim poses as sway
+local runtime = vim.env.XDG_RUNTIME_DIR or ""
+local mango = vim.fn.glob(runtime .. "/mango-*.sock", true, true)[1]
+if mango then
+  vim.env.SWAYSOCK = runtime .. "/ueberzug-mango.sock"
+  vim.env.XDG_SESSION_TYPE = "wayland"
+  vim.env.WAYLAND_DISPLAY = vim.env.WAYLAND_DISPLAY or "wayland-0"
+  vim.fn.jobstart({ "python3", vim.fn.stdpath("config") .. "/scripts/mango-sway-shim.py" }, { detach = true })
+end
+
 require('fzf-lua').setup({
   -- 1. Window layout (Floating)
   winopts = {
@@ -10,6 +20,7 @@ require('fzf-lua').setup({
     col        = 0.50,      -- horizontal position
     border     = 'rounded', -- options: 'single', 'double', 'rounded', 'none'
     preview = {
+      delay = 200,              -- don't start ueberzug while still scrolling
       layout = 'horizontal',  -- preview on top, list on bottom
       horizontal = 'right:60%',    -- preview on left, list on right
     },
